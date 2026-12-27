@@ -8953,6 +8953,7 @@ let state = 'title',
   gauge = 100,
   endT = 0,
   resultT = 0,
+  resultAt = 0,
   picked = 0;
 let holding = false,
   shook = false; // holding = boosting press is down; shook = empty-gauge shake done for this press
@@ -9164,7 +9165,8 @@ function tap() {
   } else if (state === 'fly') {
     holding = true;
     shook = false;
-  } else if (state === 'result' && resultT > 0.6) {
+  } else if (state === 'result' && (resultT > 0.6 || performance.now() - resultAt > 600)) {
+    // real time too: game time runs late on a slow phone, and the tap was lost
     $('overlay').hidden = true;
     reset();
     go('power');
@@ -9523,6 +9525,7 @@ function finish() {
   fitRecord();
   document.fonts && document.fonts.ready.then(fitRecord); // again once the web font has replaced the fallback
   resultT = 0;
+  resultAt = performance.now();
   go('result');
 }
 
@@ -13270,6 +13273,9 @@ addEventListener('resize', resize);
 addEventListener('resize', buildAlt);
 addEventListener('pointerdown', e => {
   audio();
+  // inside another site's frame: the preventDefault below also stops the click from moving the keyboard here, and Space scrolled
+  // the page around the game
+  if (!document.hasFocus()) window.focus();
   if (paused) return; // clicks on the pause card only press its buttons
   if (e.target.closest('button, #shopCard, #flushCard')) return;
   if (e.isPrimary) downs.clear(); // a primary press means no other pointer of its kind is down: drop ids whose up we missed
