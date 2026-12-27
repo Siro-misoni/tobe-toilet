@@ -159,8 +159,13 @@ body {
 }
 .outline {
   color: var(--paper);
-  -webkit-text-stroke: 6px var(--ink);
+  -webkit-text-stroke: 8px var(--ink);
   paint-order: stroke fill;
+  text-shadow:
+    1.5px 0 0 var(--ink),
+    -1.5px 0 0 var(--ink),
+    0 1.5px 0 var(--ink),
+    0 -1.5px 0 var(--ink); /* a wide stroke leaves pinholes inside 飛 距 離 6 8: these close them. No sky inside a letter (owner) */
 }
 .coin-ico {
   display: inline-block;
@@ -203,10 +208,18 @@ body {
   gap: 4px;
   min-width: 0;
 }
+#dist {
+  -webkit-text-stroke-width: 0.2em; /* wider opens new holes in 6 8 9, narrower does not reach across the 0 */
+  text-shadow:
+    3px 0 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 3px 0 var(--ink),
+    0 -3px 0 var(--ink);
+}
 .speed {
   font-family: var(--display);
   font-size: clamp(15px, 3.8vw, 18px);
-  -webkit-text-stroke-width: 3px;
+  -webkit-text-stroke-width: 4.5px;
   font-variant-numeric: tabular-nums;
 }
 .hud-right {
@@ -256,7 +269,7 @@ body {
   font-weight: 400;
   font-size: 13px;
   color: var(--paper);
-  -webkit-text-stroke: 2.5px var(--ink);
+  -webkit-text-stroke: 4px var(--ink);
   paint-order: stroke fill;
 }
 .alt-peak {
@@ -292,7 +305,7 @@ body {
 .alt-val {
   font-family: var(--display);
   font-size: 15px;
-  -webkit-text-stroke-width: 3px;
+  -webkit-text-stroke-width: 4.5px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -300,7 +313,7 @@ body {
 .coins {
   font-family: var(--display);
   font-size: clamp(15px, 3.8vw, 18px);
-  -webkit-text-stroke-width: 2.5px;
+  -webkit-text-stroke-width: 4.5px;
   font-variant-numeric: tabular-nums;
 }
 .coins {
@@ -664,7 +677,7 @@ dd.tier.t4.pop {
 .gauge-label {
   font-family: var(--display);
   font-size: 15px;
-  -webkit-text-stroke-width: 3px;
+  -webkit-text-stroke-width: 4.5px;
   white-space: nowrap;
 }
 .bar {
@@ -714,7 +727,7 @@ dd.tier.t4.pop {
 .gauge-num {
   font-family: var(--display);
   font-size: 15px;
-  -webkit-text-stroke-width: 3px;
+  -webkit-text-stroke-width: 4.5px;
   min-width: 2.2em;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1730,7 +1743,7 @@ body:has(#overlay:not([hidden])) .gauge {
 .coins dt,
 .gauge-label,
 #bestRow {
-  -webkit-text-stroke-width: 4px;
+  -webkit-text-stroke-width: 5px;
 }
 
 /* title: the logo sits straight on the scene; the rules go on a sign board */
@@ -1764,6 +1777,12 @@ body:has(#overlay:not([hidden])) .gauge {
     7px 9px 0 var(--ink); /* the two small ones close the pinholes a wide stroke leaves inside 設 飛 仮 */
   transform: rotate(-7deg) skewX(-6deg);
   letter-spacing: -0.02em;
+}
+/* tablets upright: the card stays 380px wide, so the logo must not grow with the screen */
+@media (orientation: portrait) and (min-width: 441px) {
+  #titleCard h1 {
+    font-size: 38px;
+  }
 }
 #titleCard h1 .dx {
   font-size: 0.42em;
@@ -10236,14 +10255,20 @@ function circle(x, y, r) {
   ctx.arc(x, y, r, 0, Math.PI * 2);
 }
 
+// outline of a text: one wide stroke leaves pinholes inside 6 8 風 離, a narrower one closes them (four strokes cost a third of the fps)
+function rim(c, txt, x, y, w) {
+  for (const k of [1.1, 0.7]) {
+    c.lineWidth = w * k;
+    c.strokeText(txt, x, y);
+  }
+}
 function label(txt, x, y, size, fill) {
   ctx.font = `${size}px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = size / 3.5;
   ctx.strokeStyle = INK;
-  ctx.strokeText(txt, x, y);
+  rim(ctx, txt, x, y, size / 3.5);
   ctx.fillStyle = fill;
   ctx.fillText(txt, x, y);
 }
@@ -14120,8 +14145,7 @@ function shareCard(d, isBest, sum = 0) {
     g.font = `${size}px ${FONT}`;
     size *= Math.min(1, max / g.measureText(s).width); // long: smaller, not squeezed
     g.font = `${size}px ${FONT}`;
-    g.lineWidth = size / (size < 40 ? 7 : 4); // a thick rim fills in small kanji
-    g.strokeText(s, x, y);
+    rim(g, s, x, y, size / (size < 40 ? 7 : 4)); // a thick rim fills in small kanji
     g.fillStyle = fill;
     g.fillText(s, x, y);
   };
