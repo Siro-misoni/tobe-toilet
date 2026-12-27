@@ -1758,7 +1758,10 @@ body:has(#overlay:not([hidden])) .gauge {
   color: var(--gold);
   -webkit-text-stroke: 12px var(--ink);
   paint-order: stroke fill;
-  text-shadow: 7px 9px 0 var(--ink);
+  text-shadow:
+    2px 3px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    7px 9px 0 var(--ink); /* the two small ones close the pinholes a wide stroke leaves inside 設 飛 仮 */
   transform: rotate(-7deg) skewX(-6deg);
   letter-spacing: -0.02em;
 }
